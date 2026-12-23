@@ -149,35 +149,9 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-
-def start_tunnel(port):
-    # StrataHost public address 525 de raha hai (2026-12-23), isliye
-    # Cloudflare quick tunnel se bahar ka rasta: URL log me aayga.
-    import re
-    try:
-        binp = "vendor/cloudflared"
-        if not os.path.isfile(binp):
-            os.makedirs("vendor", exist_ok=True)
-            data = urllib.request.urlopen(
-                "https://github.com/cloudflare/cloudflared/releases/latest/"
-                "download/cloudflared-linux-amd64", timeout=120).read()
-            open(binp, "wb").write(data)
-            os.chmod(binp, 0o755)
-        p = subprocess.Popen([binp, "tunnel", "--no-autoupdate",
-                              "--url", f"http://127.0.0.1:{port}"],
-                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             text=True)
-        for line in p.stdout:
-            m = re.search(r"https://[a-z0-9-]+\.trycloudflare\.com", line)
-            if m:
-                print(f"[dl] TUNNEL_URL {m.group(0)}", flush=True)
-    except Exception as e:
-        print(f"[dl] tunnel fail {str(e)[:140]}", flush=True)
-
 if __name__ == "__main__":
     POT_READY[0] = ensure_pot()
     print(f"[dl] cookies={len(COOKIE_FILES)} pot={POT_READY[0]}", flush=True)
     port = int(os.environ.get("PORT", "8080"))
     print(f"[dl] listening {port}", flush=True)
-    threading.Thread(target=start_tunnel, args=(port,), daemon=True).start()
     ThreadingHTTPServer(("0.0.0.0", port), H).serve_forever()

@@ -1,0 +1,5 @@
+# StrataHost downloader API only — full bot requirements mat lagana (heavy hai)
+yt-dlp>=2025.11.12,<2027
+yt-dlp-ejs>=0.3
+deno>=2.3
+bgutil-ytdlp-pot-provider==2.0.2
